@@ -9599,7 +9599,7 @@ async function exportPPTX(){
   var PAGES = ["external", "events"], cur = { external:"open", events:"cal" }, more = { exp:false, all:false }, LIM = { exp:10, all:15 };
   try{ PAGES.forEach(function(p){ var v = localStorage.getItem("v72tab_" + p); if(v) cur[p] = v; }); if(cur.external === "summary") cur.external = "open"; }catch(e){}
   function LB(){ var ar = AR(); return {
-    open: ar ? "الفرص المفتوحة" : "Open opportunities", buyers: ar ? "أبرز الجهات" : "Top buyers", who: ar ? "من يفوز" : "Who wins", wl: ar ? "الفوز / الخسارة" : "Win / loss", bs: ar ? "مصروف الكراسات" : "Booklet spend", exp: ar ? "المنتهية" : "Expired", news: ar ? "الأخبار" : "News",
+    open: ar ? "الفرص المفتوحة" : "Open opportunities", buyers: ar ? "أبرز الجهات" : "Top buyers", watch: ar ? "جهات للتواصل" : "Client watchlist", pt: ar ? "اختبار السعر" : "Price tester", who: ar ? "من يفوز" : "Who wins", wl: ar ? "الفوز / الخسارة" : "Win / loss", bs: ar ? "مصروف الكراسات" : "Booklet spend", exp: ar ? "المنتهية" : "Expired", news: ar ? "الأخبار" : "News",
     cal: ar ? "التقويم" : "Calendar", chg: ar ? "التغييرات" : "Changes", nw: ar ? "فعاليات جديدة" : "New announcements", occ: ar ? "المناسبات الوطنية" : "National occasions", all: ar ? "كل الفعاليات" : "All events",
     more: function(n){ return ar ? ("عرض الكل (" + n + ")") : ("Show all " + n); }, less: ar ? "عرض أقل" : "Show fewer" }; }
   function S(){ return (typeof state !== "undefined" && state) || {}; }
@@ -9611,7 +9611,7 @@ async function exportPPTX(){
   function panels(pid){ var P;
     if(pid === "page-external") P = [
       { k:"open", els:[top(pid, $("externalBody")), $("icsBar")], n:cnt("external") },
-      { k:"buyers", els:[$("tbSec")] }, { k:"who", els:[$("whoSec")] }, { k:"wl", els:[$("wlSec")] }, { k:"bs", els:[$("bsSec")] },
+      { k:"buyers", els:[$("tbSec")] }, { k:"watch", els:[$("cwSec")] }, { k:"who", els:[$("whoSec")] }, { k:"pt", els:[$("ptSec")] }, { k:"wl", els:[$("wlSec")] }, { k:"bs", els:[$("bsSec")] },
       { k:"exp", els:[top(pid, $("externalExcludedBody"))], n:cnt("externalExcluded") },
       { k:"news", els:[top(pid, $("newsBody"))], n:cnt("news") } ];
     else P = [
@@ -10333,6 +10333,182 @@ async function exportPPTX(){
   if(typeof renderAll === "function" && !renderAll.__v77){ var baseRA = renderAll; renderAll = function(){ var out = baseRA.apply(this, arguments); all(); return out; }; renderAll.__v77 = true; }
   all(); setInterval(all, 4000);
   window.v77 = { guide:guide, shareText:shareText, stamps:stamps, kindOf:kindOf, showEvent:showEvent, all:all };
+})();
+</script>
+
+<style id="v79css">
+  /* v79: Client watchlist + Price tester, two tabs on the Etimad page (Harith, 22 Dec 2026) */
+  #cwSec, #ptSec{scroll-margin-top:78px;}
+  #cwSec .c9-note, #ptSec .c9-note{font-size:12.5px; color:var(--muted); margin:2px 0 14px; max-width:80ch; line-height:1.6;}
+  .c9-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px;}
+  .c9-bar input[type=search]{flex:1; min-width:200px;}
+  .c9-in{font:inherit; font-size:13px; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:var(--night2); color:var(--cream); min-width:0;}
+  .c9-in:focus{outline:none; border-color:var(--copper);}
+  .c9-chip{font:inherit; font-size:12px; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--sand, #D9D3CB); cursor:pointer; white-space:nowrap;}
+  .c9-chip.on{border-color:var(--copper); color:var(--cream); background:rgba(242,101,34,.14);}
+  .c9-chip i{font-style:normal; opacity:.7; margin-inline-start:5px;}
+  .c9-list{display:flex; flex-direction:column; border-top:1px solid var(--border);}
+  .c9-row{border-bottom:1px solid var(--border);}
+  .c9-main{display:grid; grid-template-columns:132px minmax(0, 1.25fr) minmax(0, 1.5fr) 128px; gap:16px; align-items:start; padding:13px 6px; cursor:pointer;}
+  .c9-main:hover{background:rgba(242,101,34,.05);}
+  .c9-st{display:inline-block; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--sand, #D9D3CB); white-space:nowrap;}
+  .c9-st.now{border-color:var(--copper); background:rgba(242,101,34,.18); color:var(--cream);}
+  .c9-st.done{border-color:rgba(60,203,127,.5); color:#3ccb7f;}
+  .c9-main b{display:block; color:var(--cream); font-weight:600; font-size:13.5px; line-height:1.45;}
+  .c9-main small{display:block; font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.5;}
+  .c9-why{font-size:12.5px; color:var(--sand, #D9D3CB); line-height:1.55;}
+  .c9-btn{font:inherit; font-size:12px; padding:7px 11px; border-radius:9px; border:1px solid rgba(242,101,34,.5); background:transparent; color:var(--cream); cursor:pointer; white-space:nowrap;}
+  .c9-btn:hover{background:rgba(242,101,34,.12);} .c9-btn.alt{border-color:var(--border); color:var(--sand, #D9D3CB);}
+  .c9-det{padding:4px 6px 16px; display:flex; flex-direction:column; gap:10px;}
+  .c9-it{display:grid; grid-template-columns:74px minmax(0, 1fr) 100px 20px; gap:12px; align-items:baseline; font-size:12.5px; color:var(--cream);}
+  .c9-it em{font-style:normal; font-family:var(--mono, monospace); font-size:11px; color:var(--muted); white-space:nowrap;}
+  .c9-it span i{display:block; font-style:normal; font-size:11px; color:var(--muted);}
+  .c9-it a{color:var(--copper); text-decoration:none;}
+  .c9-ct{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted);} .c9-ct input{flex:1; min-width:200px; max-width:420px;}
+  .c9-empty{font-size:13px; color:var(--muted); padding:16px 6px;}
+  .pt-form{display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:12px; margin-bottom:16px;}
+  .pt-form label{display:flex; flex-direction:column; gap:6px; font-size:11.5px; color:var(--muted);}
+  .pt-form input{font-size:20px; font-weight:600; padding:9px 13px; font-variant-numeric:tabular-nums;} .pt-form select{min-height:46px;}
+  .pt-say{font-size:16px; line-height:1.6; color:var(--cream); margin:0 0 6px; max-width:75ch;} .pt-say b{color:var(--copper);}
+  .pt-sub{font-size:12.5px; line-height:1.7; color:var(--sand, #D9D3CB); margin:0 0 16px; max-width:85ch;}
+  .pt-it{display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1.4fr) 118px; gap:18px; align-items:center; padding:11px 6px; border-bottom:1px solid var(--border); font-size:12.5px;}
+  .pt-it b{display:block; color:var(--cream); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .pt-it small{display:block; color:var(--muted); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .pt-ax{position:relative; height:30px; direction:ltr;} .pt-ax::before{content:""; position:absolute; left:0; right:0; top:14px; height:2px; background:var(--border);}
+  .pt-ax i{position:absolute; top:11px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--muted); opacity:.75;}
+  .pt-ax i.w{background:#3ccb7f; opacity:1; width:12px; height:12px; top:9px; margin-left:-6px;}
+  .pt-ax i.me{background:var(--copper); opacity:1; width:3px; height:30px; top:0; margin-left:-1.5px; border-radius:2px;}
+  .pt-pl{text-align:end; color:var(--cream); font-weight:600;} .pt-pl small{font-weight:400;} .pt-pl.ok{color:#3ccb7f;}
+  .pt-leg{display:flex; gap:16px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); padding:4px 6px 8px;} .pt-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--muted); margin-inline-end:6px;} .pt-leg i.w{background:#3ccb7f;} .pt-leg i.me{background:var(--copper); width:3px; height:13px; border-radius:2px; vertical-align:-2px;}
+  body.is-editing .v79pt, body.editing-on .v79pt{display:none;}
+  @media (max-width:900px){ .c9-main{grid-template-columns:minmax(0, 1fr) auto;} .c9-main > :nth-child(1){order:1;} .c9-main > :nth-child(4){order:2;} .c9-main > :nth-child(2){order:3; grid-column:1/-1;} .c9-main > :nth-child(3){order:4; grid-column:1/-1;} .c9-main{gap:9px;} .c9-it{grid-template-columns:58px minmax(0, 1fr) 20px;} .c9-it > :nth-child(3){display:none;} .pt-form{grid-template-columns:minmax(0, 1fr);} .pt-it{grid-template-columns:minmax(0, 1fr) auto; gap:6px 12px;} .pt-it .pt-ax{grid-column:1/-1; order:3;} }
+</style>
+<script>
+/* v79 module (Harith, 22 Dec 2026): (1) Client watchlist: entities that tender event work again and again, with an estimated time to contact them before the next tender;
+   (2) Price tester: where a price would have ranked in similar awarded tenders. Reads state.buyers.raw, state.awards, state.events, state.external.
+   The only thing written is state.clientWatch[key] = {contact, at}, and only when someone presses "Mark contacted" or types a contact. */
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var AR = function(){ return typeof LANG !== "undefined" && LANG === "ar"; };
+  var ST = function(){ return (typeof state !== "undefined" && state) || {}; };
+  var RO = function(){ return window.__SAUD_READONLY__ === true; };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  try{ TR_SKIP_KEYS.add("clientWatch"); }catch(e){}
+  function nt(s){ return String(s || "").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[ىی]/g, "ي").replace(/ک/g, "ك"); }
+  function nk(s){ return nt(s).replace(/[()\-–_.,'"«»]/g, " ").replace(/\s+/g, "").toLowerCase(); }
+  function median(a){ var b = a.slice().sort(function(x, y){ return x - y; }), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; }
+  function today(){ return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
+  function addD(d, n){ return new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
+  function dd(a, b){ return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  function isD(s){ return /^\d{4}-\d{2}-\d{2}/.test(String(s || "")); }
+  function fd(s, y){ if(!isD(s)) return "—"; var o = { day:"numeric", month:"short", timeZone:"UTC" }; if(y) o.year = "numeric"; return new Date(String(s).slice(0, 10) + "T00:00:00Z").toLocaleDateString(AR() ? "ar-u-ca-gregory-nu-latn" : "en-GB", o); }
+  function money(v){ var n = Math.round(+v); return AR() ? n.toLocaleString("en") + " ر.س" : "SAR " + n.toLocaleString("en"); }
+  function link(rn){ try{ return typeof window.etimadUrl === "function" ? (window.etimadUrl({ rn:rn }) || "") : ""; }catch(e){ return ""; } }
+  var NO = /حج|عمره|اعاشه|ضياف|اسكان|تموين|فندق|توريد|صيانه|نظافه/;
+  function kind(t){ if(NO.test(nt(t))) return null; try{ return window.v77 && window.v77.kindOf(t); }catch(e){ return null; } }
+
+  /* ================= 1) CLIENT WATCHLIST ================= */
+  var FOUND = /تاسيس|300|٣٠٠/, NATL = /اليوم الوطني|يوم الوطن/, LEAD = 49, AHEAD = 14;   /* our own records: national-occasion tenders come out 1 to 7 weeks before the day */
+  function occ(md, t){ var y = +t.slice(0, 4), d = y + "-" + md; return d > t ? d : (y + 1) + "-" + md; }
+  function watch(){ var s = ST(), raw = (s.buyers && s.buyers.raw) || [], t = today(), g = {}, CW = s.clientWatch || {}, A = (s.awards && s.awards.rows) || {};
+    raw.forEach(function(x){ if(!x || !x[1] || !isD(x[2])) return; var k = kind(x[4]); if(!k) return; var key = nk(x[1]); (g[key] = g[key] || []).push({ rn:String(x[0]), agency:x[1], date:x[2], name:x[4] || "", bid:String(x[5] || ""), k:k }); });
+    var EV = (s.events || []).filter(function(e){ return e && isD(e.start) && e.start > t && !/^(cancelled|tba|postponed)$/.test(e.status || ""); });
+    var out = []; Object.keys(g).forEach(function(key){ var L = g[key]; if(L.length < 2) return; L.sort(function(a, b){ return b.date.localeCompare(a.date); });
+      var sig = [];
+      /* an event they took part in before, whose next edition has not been tendered yet */
+      EV.forEach(function(e){ var kw = (e.keywords || []).concat([e.nameAr]).filter(Boolean).map(nt).filter(function(w){ return w.length > 4; }), hit = L.filter(function(x){ var n = nt(x.name); return kw.some(function(w){ return n.indexOf(w) >= 0; }); })[0];
+        if(!hit || FOUND.test(nt(e.nameAr || "")) || NATL.test(nt(e.nameAr || "")) || dd(hit.date, e.start) < 150) return; var w = isD(e.watchFrom) ? e.watchFrom : addD(e.start, -75); sig.push({ by:addD(w, -AHEAD), from:w, day:e.start, t:"ev", n:e.name, na:e.nameAr || e.name }); });
+      /* national occasions */
+      var nat = L.filter(function(x){ return NATL.test(nt(x.name)); }), fo = L.filter(function(x){ return FOUND.test(nt(x.name)); });
+      if(nat.length || fo.length){ var fday = occ("02-22", t), fDone = fo.some(function(x){ return dd(x.date, fday) < 150; });
+        if(!fDone && dd(t, fday) > 7) sig.push({ by:addD(fday, -LEAD - AHEAD), from:addD(fday, -LEAD), day:fday, t:nat.length ? "found" : "foundAgain" });
+        if(nat.length){ var nday = occ("09-23", t); if(!L.some(function(x){ return NATL.test(nt(x.name)) && dd(x.date, nday) < 150; })) sig.push({ by:addD(nday, -LEAD - AHEAD), from:addD(nday, -LEAD), day:nday, t:"natl" }); } }
+      /* steady rhythm: 4+ publish dates spread over 3+ months */
+      var mo = {}, dts = {}; L.forEach(function(x){ mo[x.date.slice(0, 7)] = 1; dts[x.date] = 1; }); if(Object.keys(dts).length >= 4 && Object.keys(mo).length >= 3){ var ds = L.map(function(x){ return x.date; }).filter(function(v, i, a){ return a.indexOf(v) === i; }), gp = []; for(var i = 0; i < ds.length - 1; i++) gp.push(dd(ds[i + 1], ds[i])); var m = Math.max(7, Math.round(median(gp))), nx = addD(ds[0], m); if(nx < addD(t, -45)) nx = ""; if(nx) sig.push({ by:addD(nx, -AHEAD), from:nx, t:"rhythm", g:m }); }
+      sig.sort(function(a, b){ return a.by.localeCompare(b.by); });
+      var S = sig[0] || null, w = CW[key] || {}, st = !S ? "keep" : S.by <= t ? "now" : "later"; if(isD(w.at) && dd(w.at, t) <= 60 && (!S || S.by <= addD(w.at, 60))) st = "done";
+      var aw = []; L.forEach(function(x){ var r = A[x.rn]; if(r && r.s === "a" && r.w && r.w.length){ x.win = r.w.map(function(q){ return q[0]; }).join("، "); x.aw = r.w.reduce(function(z, q){ return z + (+q[2] || 0); }, 0); if(x.aw > 0) aw.push(x.aw); } });
+      var ks = {}; L.forEach(function(x){ ks[x.k[0]] = x.k; });
+      out.push({ key:key, agency:L[0].agency, L:L, S:S, sig:sig, st:st, w:w, aw:aw.length ? median(aw) : null, awN:aw.length, kinds:Object.keys(ks).map(function(q){ return ks[q]; }), open:L.filter(function(x){ return x.bid.slice(0, 10) >= t; }) }); });
+    var R = { now:0, later:1, keep:2, done:3 }; out.sort(function(a, b){ return R[a.st] - R[b.st] || ((a.S && b.S) ? (a.st === "now" ? b.L.length - a.L.length : a.S.by.localeCompare(b.S.by)) : 0) || b.L.length - a.L.length; });
+    return out; }
+  function why(c){ var S = c.S, ar = AR(); if(!S) return ar ? "لا يوجد موعد واضح لمنافستها القادمة. تواصل عام يكفي حاليًا." : "No clear sign of when the next tender comes. A general introduction is enough for now.";
+    var f = S.from <= today() ? (ar ? "قد تصدر المنافسات في أي وقت الآن" : "tenders could come out any time now") : (ar ? "المنافسات متوقعة من " + fd(S.from) : "tenders are expected from " + fd(S.from));
+    if(S.t === "ev") return ar ? "شاركت سابقًا في «" + S.na + "»، والنسخة القادمة تبدأ " + fd(S.day, 1) + "؛ " + f + "." : "Took part in " + S.n + " before. The next edition starts " + fd(S.day, 1) + "; " + f + ".";
+    if(S.t === "found") return ar ? "نظّمت فعالية لليوم الوطني، ويوم التأسيس القادم " + fd(S.day, 1) + "؛ " + f + "." : "Ran a National Day event, and Founding Day is next on " + fd(S.day, 1) + "; " + f + ".";
+    if(S.t === "foundAgain") return ar ? "نظّمت فعالية ليوم التأسيس، والقادم " + fd(S.day, 1) + "؛ " + f + "." : "Ran a Founding Day event before. The next is " + fd(S.day, 1) + "; " + f + ".";
+    if(S.t === "natl") return ar ? "نظّمت فعالية لليوم الوطني، والقادم " + fd(S.day, 1) + "؛ " + f + "." : "Ran a National Day event. The next is " + fd(S.day, 1) + "; " + f + ".";
+    return ar ? "تطرح منافسة فعاليات كل " + S.g + " يومًا تقريبًا؛ " + f + "." : "Issues an event tender about every " + S.g + " days; " + f + "."; }
+  var cwAr = null, ptAr = null, cq = "", cf = "all", copen = {}, cmore = false, CL = "";
+  function sec(id, after){ var pg = $("page-external"); if(!pg) return null; var s = $(id); if(s) return s; s = document.createElement("section"); s.id = id; s.className = "rv in"; s.innerHTML = '<div class="sechead"><h2></h2></div><div class="c9-note"></div><div class="c9-body"></div>'; var a = $(after); if(a && a.parentElement === pg) a.insertAdjacentElement("afterend", s); else pg.appendChild(s); return s; }
+  function save(key, ch){ if(RO()) return; var s = ST(); if(!s.clientWatch) s.clientWatch = {}; var w = Object.assign({}, s.clientWatch[key] || {}, ch); Object.keys(w).forEach(function(k){ if(!w[k]) delete w[k]; }); if(Object.keys(w).length) s.clientWatch[key] = w; else delete s.clientWatch[key]; CL = ""; try{ renderAll(); }catch(e){} try{ if(!window.__skipSave && typeof saveToGitHub === "function") saveToGitHub(); }catch(e){} }
+  function cwRender(force){ var s = sec("cwSec", "tbSec"); if(!s) return; if(!force && cwAr === AR() && s.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return; cwAr = AR();
+    var st = ST(), ar = AR(), sg = JSON.stringify([ar, cq, cf, copen, cmore, today(), st.buyers && st.buyers.at, st.buyers && (st.buyers.raw || []).length, st.awards && st.awards.at, st.clientWatch, (st.events || []).map(function(e){ return [e && e.start, e && e.status]; }), !!window.v77]); if(!force && sg === CL) return; CL = sg;
+    var W = watch(), N = { all:W.length, now:0, later:0, keep:0, done:0 }; W.forEach(function(c){ N[c.st]++; });
+    s.querySelector("h2").textContent = ar ? "جهات تستحق التواصل" : "Client watchlist";
+    s.querySelector(".c9-note").textContent = ar ? "جهات حكومية طرحت أكثر من منافسة فعاليات في اعتماد منذ " + fd((st.buyers || {}).from, 1) + ". مواعيد التواصل تقديرية: قبل نحو أسبوعين من الموعد المتوقع لمنافستها القادمة." : "Government entities that issued more than one event tender on Etimad since " + fd((st.buyers || {}).from, 1) + ". Contact dates are estimates: about two weeks before their next tender is expected.";
+    var LB = ar ? { all:"الكل", now:"تواصل الآن", later:"لاحقًا", keep:"تواصل عام", done:"تم التواصل" } : { all:"All", now:"Contact now", later:"Later", keep:"Keep in touch", done:"Contacted" };
+    var h = '<div class="c9-bar">' + ["all", "now", "later", "keep", "done"].filter(function(k){ return k === "all" || N[k] || cf === k; }).map(function(k){ return '<button type="button" class="c9-chip' + (cf === k ? " on" : "") + '" data-cwf="' + k + '">' + LB[k] + "<i>" + N[k] + "</i></button>"; }).join("") + '<input type="search" class="c9-in" id="cwQ" aria-label="' + (ar ? "بحث" : "Search") + '" placeholder="' + (ar ? "ابحث عن جهة أو فعالية…" : "Search an entity or event…") + '" value="' + esc(cq) + '"></div>';
+    var qq = nt(cq).toLowerCase().trim(), V = W.filter(function(c){ return (cf === "all" || c.st === cf) && (!qq || nt(c.agency).toLowerCase().indexOf(qq) >= 0 || c.L.some(function(x){ return nt(x.name).toLowerCase().indexOf(qq) >= 0; })); }), show = cmore || qq ? V : V.slice(0, 12);
+    if(!V.length) h += '<div class="c9-empty">' + (ar ? "لا توجد جهات هنا." : W.length ? "No entities match." : "No repeat buyers yet. The list fills from the daily Etimad run.") + "</div>";
+    else h += '<div class="c9-list">' + show.map(function(c){ var op = !!copen[c.key], lab = c.st === "now" ? LB.now : c.st === "done" ? (ar ? "تم " : "Contacted ") + fd(c.w.at) : c.st === "keep" ? LB.keep : (ar ? "قبل " : "By ") + fd(c.S.by, c.S.by.slice(0, 4) !== today().slice(0, 4));
+      var r = '<div class="c9-row"><div class="c9-main" data-cwo="' + esc(c.key) + '" role="button" tabindex="0" aria-expanded="' + op + '"><div><span class="c9-st ' + c.st + '">' + esc(lab) + "</span></div><div><b>" + esc(c.agency) + "</b><small>" + (ar ? c.L.length + " منافسات · " : c.L.length + " tenders · ") + esc(c.kinds.map(function(k){ return ar ? k[3] : k[2]; }).join(ar ? "، " : ", ")) + "</small>" + (c.w.contact ? "<small>" + esc((ar ? "جهة الاتصال: " : "Contact: ") + c.w.contact) + "</small>" : "") + '</div><div class="c9-why">' + esc(why(c)) + (c.open.length ? "<small>" + (ar ? "لديها الآن " + c.open.length + " مفتوحة" : c.open.length + " open right now") + "</small>" : "") + "</div><div>" + (RO() ? "" : c.st === "done" ? '<button type="button" class="c9-btn alt" data-cwx="' + esc(c.key) + '">' + (ar ? "تراجع" : "Undo") + "</button>" : '<button type="button" class="c9-btn" data-cwc="' + esc(c.key) + '">' + (ar ? "تم التواصل" : "Mark contacted") + "</button>") + "</div></div>";
+      if(op){ r += '<div class="c9-det">' + (c.aw ? '<div class="c9-ct">' + esc(ar ? (c.awN === 1 ? "ترسية سابقة: " + money(c.aw) : "الترسية المعتادة: " + money(c.aw) + " (من " + c.awN + " نتائج)") : c.awN === 1 ? "Past award: " + money(c.aw) : "Usual award: " + money(c.aw) + " (from " + c.awN + " results)") + "</div>" : "") + c.L.map(function(x){ var u = link(x.rn); return '<div class="c9-it"><em>' + esc(fd(x.date)) + "</em><span>" + esc(x.name) + (x.win ? "<i>" + esc((ar ? "الفائز: " : "Winner: ") + x.win) + "</i>" : "") + "</span><em>" + (x.aw ? esc(money(x.aw)) : "") + "</em>" + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="Etimad">↗</a>' : "<span></span>") + "</div>"; }).join("") + (RO() ? "" : '<div class="c9-ct"><label for="cwC">' + (ar ? "جهة الاتصال" : "Contact") + '</label><input class="c9-in" id="cwC" data-cwn="' + esc(c.key) + '" placeholder="' + (ar ? "الاسم والرقم أو البريد" : "Name, phone or email") + '" value="' + esc(c.w.contact || "") + '"></div>') + "</div>"; }
+      return r + "</div>"; }).join("") + "</div>";
+    if(V.length > 12 && !qq) h += '<div style="margin-top:12px"><button type="button" class="editbtn secondary" data-cwm="1">' + (cmore ? (ar ? "عرض أقل" : "Show fewer") : (ar ? "عرض الكل (" + V.length + ")" : "Show all " + V.length)) + "</button></div>";
+    s.querySelector(".c9-body").innerHTML = h; }
+
+  /* ================= 2) PRICE TESTER ================= */
+  var psel = "", pval = "", PL = "", pall = false;
+  function num(v){ var s = String(v || "").replace(/[٠-٩]/g, function(c){ return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).replace(/[,،\s]/g, "").replace(/[^\d.]/g, ""); var n = parseFloat(s); return isFinite(n) && n > 0 ? n : 0; }
+  function awarded(){ var d = null; try{ d = window.v76 && window.v76.data(); }catch(e){} if(!d) return []; return d.T.map(function(t){ var k = kind(t.name), of = (t.b || []).filter(function(b){ return b[2] !== 0; }).map(function(b){ return +b[1]; }).filter(function(v){ return v > 0; }).sort(function(a, b){ return a - b; });
+      return { rn:String(t.rn), name:t.name || "", agency:t.agency || "", ak:nk(t.agency), bid:t.bid, k:k && k[0], of:of, aw:(t.w || []).length === 1 ? +t.aw || 0 : 0, win:(t.w || []).map(function(w){ return w[0]; }).join("، ") }; }).filter(function(t){ return t.k && t.of.length >= 3 && t.aw > 0; }); }
+  function openT(){ var t = today(); return (ST().external || []).filter(function(r){ return r && r.rn && r.decision !== "pass" && String(r.bidDeadline || "").slice(0, 10) >= t; }); }
+  function pool(sel){ var A = awarded(), r = openT().filter(function(x){ return "t:" + x.rn === sel; })[0]; if(!r){ var kk = sel.slice(2); return { L:A.filter(function(t){ return t.k === kk; }), r:null }; }
+    var k = kind(r.name), a = nk(r.agency); return { r:r, k:k, L:A.filter(function(t){ return t.rn !== String(r.rn) && ((k && t.k === k[0]) || t.ak === a); }).map(function(t){ t.same = t.ak === a; return t; }) }; }
+  function test(L, p){ var c = [], off = 0; L.forEach(function(t){ var lo = t.of[0], hi = t.of[t.of.length - 1]; if(p < lo / 3 || p > hi * 3){ off++; return; } c.push(Object.assign({}, t, { lo:lo, hi:hi, rank:1 + t.of.filter(function(v){ return v < p; }).length, n:t.of.length + 1, under:p <= t.aw })); });
+    c.sort(function(a, b){ return (b.same ? 1 : 0) - (a.same ? 1 : 0) || String(b.bid).localeCompare(String(a.bid)); }); return { c:c, off:off }; }
+  function ord(n){ var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function ptOut(){ var ar = AR(), p = num(pval), P = pool(psel), L = P.L, all = awarded(); if(!L.length) return '<p class="pt-sub">' + (ar ? "لا توجد نتائج مشابهة منشورة بعد." : "No similar results have been published yet. Pick another type to compare with.") + "</p>";
+    var g = L.map(function(t){ var m = median(t.of); return (t.aw - m) / m; }), gm = median(g), lw = all.filter(function(t){ return t.aw <= t.of[0] * 1.001; }).length;
+    if(!p) return '<p class="pt-sub">' + (ar ? "اكتب سعرك لمقارنته مع " + L.length + " منافسة مشابهة منتهية." : "Enter your price to compare it with " + L.length + (L.length === 1 ? " similar awarded tender." : " similar awarded tenders.")) + "</p>";
+    var R = test(L, p), c = R.c, n = c.length, h = ""; if(n < 3) h += '<p class="pt-say">' + (ar ? "النتائج القريبة من هذا الحجم قليلة (" + n + ")، فلا يمكن الحكم على السعر." : (n ? "Only " + n + (n === 1 ? " similar tender is" : " similar tenders are") + " close to this size" : "No similar tender is close to this size") + ", so this isn't enough to judge the price.") + "</p>";
+    else { var low = c.filter(function(t){ return t.rank === 1; }).length, un = c.filter(function(t){ return t.under; }).length, pos = median(c.map(function(t){ return t.rank; })), nn = median(c.map(function(t){ return t.n; }));
+      h += '<p class="pt-say">' + (ar ? "سعر " + esc(money(p)) + " كان سيكون عند سعر الفائز أو أقل منه في <b>" + un + " من " + n + "</b>، والأقل على الإطلاق في <b>" + low + "</b>." : esc(money(p)) + " would have been at or below the winning price in <b>" + un + " of " + n + "</b> tenders, and the lowest offer in <b>" + low + "</b>.") + " " + (ar ? "الترتيب المعتاد: " + Math.round(pos) + " من " + Math.round(nn) + "." : "Usual place: " + ord(Math.round(pos)) + " of " + Math.round(nn) + ".") + "</p>"; }
+    var pc = Math.round(Math.abs(gm) * 100);
+    h += '<p class="pt-sub">' + (ar ? "في هذه المنافسات يكون الفائز عادةً " + (gm <= 0 ? "أقل" : "أعلى") + " من العرض الأوسط بنحو " + pc + "%. العرض الأقل المقبول فاز في " + lw + " من " + all.length + " منافسة فعاليات." : "In these tenders the winner is usually about " + pc + "% " + (gm <= 0 ? "below" : "above") + " the middle offer. Across all event tenders, the lowest accepted offer won " + lw + " of " + all.length + ".") + (R.off ? " " + (ar ? "استُبعدت " + R.off + " لأن حجمها مختلف جدًا عن سعرك." : R.off + (R.off === 1 ? " was" : " were") + " left out because the offers were a very different size from yours.") : "") + " " + (ar ? "نطاق العمل قد يختلف، فاستخدمها كمؤشر لا كضمان." : "Scope can differ, so read this as a guide, not a promise.") + "</p>";
+    if(!n) return h; h += '<div class="pt-leg"><span><i></i>' + (ar ? "العروض" : "Offers") + '</span><span><i class="w"></i>' + (ar ? "الفائز" : "Winner") + '</span><span><i class="me"></i>' + (ar ? "سعرك" : "Your price") + "</span></div>";
+    h += (pall ? c : c.slice(0, 10)).map(function(t){ var a = Math.log(Math.min(t.lo, p)), b = Math.log(Math.max(t.hi, p)), x = function(v){ return (b > a ? (Math.log(v) - a) / (b - a) * 100 : 50).toFixed(1) + "%"; };
+      return '<div class="pt-it"><div title="' + esc(t.name) + '"><b>' + esc(t.name) + "</b><small>" + (t.same ? esc(ar ? "نفس الجهة · " : "Same entity · ") : "") + "<bdi>" + esc(t.agency) + "</bdi> · <bdi>" + esc(fd(t.bid)) + '</bdi></small></div><div class="pt-ax" role="img" aria-label="' + esc((ar ? "الفائز " : "Winner ") + money(t.aw)) + '">' + t.of.map(function(v){ return '<i style="left:' + x(v) + '" title="' + esc(money(v)) + '"></i>'; }).join("") + '<i class="w" style="left:' + x(Math.min(Math.max(t.aw, Math.min(t.lo, p)), Math.max(t.hi, p))) + '" title="' + esc((ar ? "الفائز: " : "Winner: ") + t.win + " · " + money(t.aw)) + '"></i><i class="me" style="left:' + x(p) + '"></i></div><div class="pt-pl' + (t.under ? " ok" : "") + '">' + (ar ? t.rank + " من " + t.n : ord(t.rank) + " of " + t.n) + "<small>" + esc((ar ? "الفائز " : "Won at ") + money(t.aw)) + "</small></div></div>"; }).join("");
+    if(c.length > 10) h += '<div style="margin-top:12px"><button type="button" class="editbtn secondary" data-ptm="1">' + (pall ? (ar ? "عرض أقل" : "Show fewer") : (ar ? "عرض الكل (" + c.length + ")" : "Show all " + c.length)) + "</button></div>"; return h; }
+  function ptRender(force){ var s = sec("ptSec", "whoSec"); if(!s) return; if(!force && ptAr === AR() && s.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return; ptAr = AR(); var ar = AR(), O = openT(), st = ST(), A = awarded(), KS = {}; A.forEach(function(t){ KS[t.k] = (KS[t.k] || 0) + 1; });
+    var sg = JSON.stringify([ar, psel, pval, pall, O.map(function(r){ return r.rn; }), st.awards && st.awards.at, A.length]); if(!force && sg === PL) return;
+    var opts = O.map(function(r){ return ["t:" + r.rn, r.name || r.rn]; }), ks = Object.keys(KS).map(function(k){ var t = A.filter(function(x){ return x.k === k; })[0], kd = kind(t.name); return ["k:" + k, (ar ? kd[3] : kd[2].charAt(0).toUpperCase() + kd[2].slice(1)) + " (" + KS[k] + ")"]; });
+    if(!opts.concat(ks).some(function(o){ return o[0] === psel; })){ psel = ((O.filter(function(r){ return pool("t:" + r.rn).L.length >= 3; })[0] || {}).rn ? "t:" + O.filter(function(r){ return pool("t:" + r.rn).L.length >= 3; })[0].rn : (ks[0] || [""])[0]); } PL = JSON.stringify([ar, psel, pval, pall, O.map(function(r){ return r.rn; }), st.awards && st.awards.at, A.length]);
+    s.querySelector("h2").textContent = ar ? "اختبار السعر" : "Price tester"; s.querySelector(".c9-note").textContent = ar ? "اكتب سعرًا لترى ترتيبه في منافسات مشابهة أُعلنت نتائجها في اعتماد. لا يُحفظ سعرك ولا يُرسل." : "Enter a price to see where it would have ranked in similar tenders with published results. Your price is not saved or sent anywhere.";
+    var og = function(l, a){ return a.length ? '<optgroup label="' + esc(l) + '">' + a.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === psel ? " selected" : "") + ">" + esc(String(o[1]).slice(0, 95)) + "</option>"; }).join("") + "</optgroup>" : ""; };
+    s.querySelector(".c9-body").innerHTML = '<div class="pt-form"><label>' + (ar ? "قارن مع منافسات مشابهة لـ" : "Compare with tenders similar to") + '<select class="c9-in" id="ptSel">' + og(ar ? "المنافسات المفتوحة" : "Open tenders", opts) + og(ar ? "حسب النوع" : "By type", ks) + "</select></label><label>" + (ar ? "سعرك (ر.س)" : "Your price (SAR)") + '<input class="c9-in" id="ptVal" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="450,000" value="' + esc(pval) + '"></label></div><div id="ptOut" aria-live="polite">' + ptOut() + "</div>"; }
+  function out(){ var o = $("ptOut"); if(o) o.innerHTML = ptOut(); }
+  function openTester(rn){ psel = "t:" + rn; pall = false; PL = ""; ptRender(true); try{ window.v72.go("external", "pt", true); }catch(e){} setTimeout(function(){ var s = $("ptSec"), v = $("ptVal"); if(s) s.scrollIntoView({ block:"start" }); if(v) v.focus({ preventScroll:true }); }, 60); }
+  function guideBtn(){ var ar = AR(), t = ar ? "اختبر سعرًا" : "Test a price"; [].forEach.call(document.querySelectorAll(".v77pg [data-v77who]"), function(b){ var f = b.parentElement, x = f.querySelector(".v79pt"), r = (ST().external || [])[+b.dataset.v77who]; if(!r) return; if(!x){ x = document.createElement("button"); x.type = "button"; x.className = "pg-btn v79pt"; f.insertBefore(x, b); } if(x.textContent !== t) x.textContent = t; x.dataset.rn = r.rn; }); }
+
+  document.addEventListener("click", function(e){ var q = function(s){ return e.target.closest && e.target.closest(s); }, b;
+    if((b = q(".v79pt"))){ e.preventDefault(); e.stopPropagation(); openTester(b.dataset.rn); return; }
+    if((b = q("[data-cwc]"))){ save(b.dataset.cwc, { at:today() }); cwRender(true); return; }
+    if((b = q("[data-cwx]"))){ save(b.dataset.cwx, { at:"" }); cwRender(true); return; }
+    if((b = q("[data-cwf]"))){ cf = b.dataset.cwf; cmore = false; cwRender(true); return; }
+    if(q("[data-cwm]")){ cmore = !cmore; cwRender(true); return; }
+    if(q("[data-ptm]")){ pall = !pall; out(); return; }
+    if((b = q("[data-cwo]"))){ copen[b.dataset.cwo] = !copen[b.dataset.cwo]; cwRender(true); } }, true);
+  document.addEventListener("keydown", function(e){ if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-cwo]")){ e.preventDefault(); e.target.click(); } });
+  document.addEventListener("input", function(e){ if(e.target.id === "cwQ"){ cq = e.target.value; var p = e.target.selectionStart; cwRender(true); var n = $("cwQ"); if(n){ n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} } }
+    if(e.target.id === "ptVal"){ var v = num(e.target.value); pval = v ? Math.round(v).toLocaleString("en") : ""; if(e.target.value !== pval) e.target.value = pval; out(); } });
+  document.addEventListener("change", function(e){ if(e.target.id === "ptSel"){ psel = e.target.value; pall = false; out(); } if(e.target.dataset && e.target.dataset.cwn){ save(e.target.dataset.cwn, { contact:e.target.value.trim() }); } });
+  function all(){ try{ cwRender(false); }catch(e){ console.error(e); } try{ ptRender(false); }catch(e){ console.error(e); } try{ guideBtn(); }catch(e){ console.error(e); } }
+  if(typeof renderAll === "function" && !renderAll.__v79){ var baseRA = renderAll; renderAll = function(){ var o = baseRA.apply(this, arguments); all(); return o; }; renderAll.__v79 = true; }
+  all(); setInterval(all, 4000);
+  window.v79 = { watch:watch, nowCount:function(){ try{ return watch().filter(function(c){ return c.st === "now"; }).length; }catch(e){ return 0; } }, pool:pool, test:test, awarded:awarded, openTester:openTester };
+  try{ window.v72.all(); }catch(e){}
 })();
 </script>
 
